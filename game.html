@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NBA Player Guess Game</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+:root {
+  --bg:#f4f4f1;
+  --card:#ffffff;
+  --accent:#2f5a4f;
+  --muted:#6b6b6b;
+  --good:#2e8b57;
+  --bad:#c0392b;
+}
+
+body {
+  margin:0;
+  font-family: "Segoe UI", Tahoma, sans-serif;
+  background: linear-gradient(#f4f4f1, #ecefe9);
+  display:flex;
+  justify-content:center;
+  padding:20px;
+}
+
+.game {
+  max-width:900px;
+  width:100%;
+  background:var(--card);
+  border-radius:12px;
+  padding:20px;
+  box-shadow:0 10px 30px rgba(0,0,0,0.08);
+}
+
+header {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+h1 {
+  margin:0;
+  color:var(--accent);
+}
+
+.section {
+  margin-top:20px;
+}
+
+.clue {
+  background:#f1f5f2;
+  padding:12px;
+  border-radius:8px;
+  margin-bottom:10px;
+  font-weight:600;
+  color:var(--accent);
+}
+
+.choices {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+
+.choice {
+  padding:12px;
+  border-radius:8px;
+  border:1px solid #ddd;
+  background:#fff;
+  cursor:pointer;
+  font-weight:600;
+}
+
+.choice:hover { background:#f7f7f7; }
+
+.choice.correct { background:#e6f7ee; border-color:var(--good); }
+.choice.wrong { background:#fdeaea; border-color:var(--bad); }
+
+.controls {
+  margin-top:15px;
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+}
+
+button {
+  padding:8px 14px;
+  border-radius:8px;
+  border:none;
+  cursor:pointer;
+  font-weight:700;
+}
+
+.primary { background:var(--accent); color:white; }
+.secondary { background:#e8efe9; color:var(--accent); }
+
+.status {
+  margin-top:15px;
+  display:flex;
+  justify-content:space-between;
+  font-weight:700;
+  color:var(--muted);
+}
+
+.message {
+  margin-top:12px;
+  font-weight:700;
+}
+
+.good { color:var(--good); }
+.bad { color:var(--bad); }
+</style>
+</head>
+
+<body>
+<div class="game">
+  <header>
+    <h1>NBA Player Guess</h1>
+    <div>Easy Mode</div>
+  </header>
+
+  <div class="section" id="clues"></div>
+
+  <div class="choices" id="choices"></div>
+
+  <div class="controls">
+    <button class="secondary" id="moreClueBtn">Get Another Clue (-1 pt)</button>
+    <button class="primary" id="nextBtn">Next Player</button>
+  </div>
+
+  <div class="status">
+    <div>Score: <span id="score">0</span></div>
+    <div>Possible Points: <span id="possible">5</span></div>
+  </div>
+
+  <div class="message" id="message"></div>
+</div>
+
+<script>
+const players = [
+  {name:"LeBron James", team:"Lakers", pos:"SF/PF", fact:"All-time scoring leader", jersey:6},
+  {name:"Michael Jordan", team:"Bulls", pos:"SG", fact:"6–0 in NBA Finals", jersey:23},
+  {name:"Stephen Curry", team:"Warriors", pos:"PG", fact:"Greatest shooter ever", jersey:30},
+  {name:"Kevin Durant", team:"Suns", pos:"SF/PF", fact:"Elite scorer with 4 scoring titles", jersey:35},
+  {name:"Kobe Bryant", team:"Lakers", pos:"SG", fact:"81-point game", jersey:24},
+  {name:"Giannis Antetokounmpo", team:"Bucks", pos:"PF", fact:"2021 Finals MVP", jersey:34},
+  {name:"Nikola Jokic", team:"Nuggets", pos:"C", fact:"Elite passing center", jersey:15},
+  {name:"Shaquille O'Neal", team:"Lakers", pos:"C", fact:"Most dominant big man", jersey:34},
+  {name:"Luka Dončić", team:"Mavericks", pos:"PG", fact:"Triple-double machine", jersey:77},
+  {name:"Tim Duncan", team:"Spurs", pos:"PF/C", fact:"5× NBA champion", jersey:21},
+  {name:"Magic Johnson", team:"Lakers", pos:"PG", fact:"5 championships", jersey:32},
+  {name:"Larry Bird", team:"Celtics", pos:"SF", fact:"3 MVPs", jersey:33}
+];
+
+let current;
+let options;
+let score = 0;
+let possible = 5;
+let clueIndex = 2;
+
+const cluesDiv = document.getElementById("clues");
+const choicesDiv = document.getElementById("choices");
+const scoreEl = document.getElementById("score");
+const possibleEl = document.getElementById("possible");
+const messageEl = document.getElementById("message");
+
+function startRound() {
+  possible = 5;
+  clueIndex = 2;
+  messageEl.textContent = "";
+  current = players[Math.floor(Math.random()*players.length)];
+
+  const others = players.filter(p => p !== current)
+                        .sort(()=>0.5-Math.random())
+                        .slice(0,3);
+  options = [current, ...others].sort(()=>0.5-Math.random());
+
+  renderClues();
+  renderChoices();
+  updateStatus();
+}
+
+function renderClues() {
+  cluesDiv.innerHTML = "";
+  const allClues = [
+    `Team: ${current.team}`,
+    `Position: ${current.pos}`,
+    `Iconic Fact: ${current.fact}`,
+    `Jersey Number: ${current.jersey}`
+  ];
+
+  allClues.slice(0, clueIndex).forEach(c => {
+    const div = document.createElement("div");
+    div.className = "clue";
+    div.textContent = c;
+    cluesDiv.appendChild(div);
+  });
+}
+
+function renderChoices() {
+  choicesDiv.innerHTML = "";
+  options.forEach(p => {
+    const btn = document.createElement("button");
+    btn.className = "choice";
+    btn.textContent = p.name;
+    btn.onclick = () => guess(p, btn);
+    choicesDiv.appendChild(btn);
+  });
+}
+
+function guess(player, btn) {
+  document.querySelectorAll(".choice").forEach(b => b.disabled = true);
+
+  if (player === current) {
+    score += possible;
+    btn.classList.add("correct");
+    messageEl.textContent = `Correct! +${possible} points`;
+    messageEl.className = "message good";
+  } else {
+    btn.classList.add("wrong");
+    messageEl.textContent = `Wrong! It was ${current.name}`;
+    messageEl.className = "message bad";
+  }
+
+  scoreEl.textContent = score;
+}
+
+document.getElementById("moreClueBtn").onclick = () => {
+  if (clueIndex < 4) {
+    clueIndex++;
+    possible = Math.max(1, possible - 1);
+    renderClues();
+    updateStatus();
+  }
+};
+
+document.getElementById("nextBtn").onclick = startRound;
+
+function updateStatus() {
+  scoreEl.textContent = score;
+  possibleEl.textContent = possible;
+}
+
+startRound();
+</script>
+</body>
+</html>
