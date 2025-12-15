@@ -1,0 +1,46 @@
+.body{
+    font-family: Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif;
+    background-color: #0d1b2a;
+    color: #e0e1dd;
+}
+
+.header{
+    text-align: center;
+    font-weight: bold;
+    padding: 2rem 1rem;
+    background-color: #1b263b;
+    border-bottom: 3px solid #415a77;
+
+}
+.summary{
+    text-align: center;
+
+}
+.comparison-container{
+    max-width: 800px;
+    margin: 2rem auto;
+    padding: 1.5rem;
+    background-color: #1b263b;
+    border-radius: 12px;
+    box-shadow: 0 0 12px rgba(0, 0, 0, 0.3);
+}
+a.links {
+        display: inline-block;
+        margin-top: 1rem;
+        padding: 0.4rem 1rem;
+        background-color: #1b263b;
+        color: #e0e1dd;
+        border-radius: 8px;
+        font-weight: 600;
+        transition: 0.2s ease;
+    }
+
+a {
+    color: #e0e1dd; 
+    text-decoration: underline;
+    font-weight: bold;
+}
+
+a:hover {
+    color: #e0e1dd; 
+}
